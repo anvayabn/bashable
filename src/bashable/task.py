@@ -2,6 +2,8 @@ import yaml
 
 
 class Task:
+
+
     def __init__(self, task: dict):
         '''
         Task class - holds all information regarding a task
@@ -47,30 +49,61 @@ class Task:
 
     def __repr__(self):
         return (
-            f"Task:\n"
-            f"\tName: {self.name}\n"
-            f"\tDescription: {self.description}\n"
-            f"\tUser: {self.user}\n"
-            f"\tWorkdir: {self.workdir}\n"
-            f"\tVariables: {self.variables}\n"
-            f"\tCommands: {self.cmd}"
+            f"Task(name={self.name!r}, description={self.description!r}, "
+            f"user={self.user!r}, workdir={self.workdir!r}, "
+            f"variables={self.variables!r}, commands={self.cmd!r})"
+        )   
+   
+    def __str__(self):
+         return (
+            f"Task:"
+            f"Name: {self.name}"
+            f",Description: {self.description}"
+            f",User: {self.user}"
+            f",Workdir: {self.workdir}"
+            f",Variables: {self.variables}"
+            f",Commands: {self.cmd}"
         )
+    
+    def resolve_global(self, global_dict:dict):
+        '''
+        Input: Global Variable dict, with global variables, command and workdir
+        Local Variable over global var
+        '''
+        
+        if not self.user and global_dict.user:
+            self.user = global_dict.user
+       
+        self.variables = {**glabal_dict.variables, **self.variables}     
+            
+
+    
+    def resolve_script(self)
+
 
 if __name__ == "__main__":
     sample_yaml = """
-    NAME: Sync Bashrc
-    DESCRIPTION: Sync bashrc using rsync
-    WORKDIR: /home/anvay
-    VARIABLES:
-      backup: true
-      mode: verbose
-    COMMAND: 
-        - rsync -avh ~/.bashrc ./bashrc.bak
-        - ls -l
-        - pwd 
+    GLOBAL: 
+        USER: sim
+        VARIBLES: 
+            OS: linux
+            mouse: true
+    TASK:
+      - NAME: Sync Bashrc
+        DESCRIPTION: Sync bashrc using rsync
+        WORKDIR: /home/anvay
+        VARIABLES:
+          backup: true
+          mode: verbose
+        COMMAND: 
+            - rsync -avh ~/.bashrc ./bashrc.bak
+            - ls -l
+            - pwd 
     """
 
     task_dict = yaml.safe_load(sample_yaml)
     task = Task(task_dict)
-    print(task)
+    print(repr(task))
+
+    
 
