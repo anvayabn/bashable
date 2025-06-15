@@ -1,10 +1,36 @@
 import yaml
+from string import Template
 
+class GlobalEnv:
+    
+    def __init__(self, global_map):
+        
+        if "USER" in global_map and global_map["USER"]:
+            self.user = global_map["USER"]
+        else: 
+            raise ValueError("Global User is required")
+        
+        self.workdir = global_map.get("WORKDIR", "") 
+        self.variables = global_map.get("VARIABLES", {})
+    
+    def __repr__(self):
+        return (
+            f"Global(user={self.user!r},workdir:{self.workdir!r},variables={self.variables!r})"
+        )   
+   
+    def __str__(self):
+         return (
+            f"Global:"
+            f" User: {self.user}"
+            f",Workdir: {self.workdir}"
+            f",Variables: {self.variables}"
+        )   
+        
 
 class Task:
 
 
-    def __init__(self, task: dict):
+    def __init__(self, task):
         '''
         Task class - holds all information regarding a task
         Input : Task Config - Dictionary obtained from config yaml
@@ -65,7 +91,7 @@ class Task:
             f",Commands: {self.cmd}"
         )
     
-    def resolve_global(self, global_dict:dict):
+    def resolve_global(self, global_dict: GlobalEnv):
         '''
         Input: Global Variable dict, with global variables, command and workdir
         Local Variable over global var
@@ -74,36 +100,59 @@ class Task:
         if not self.user and global_dict.user:
             self.user = global_dict.user
        
-        self.variables = {**glabal_dict.variables, **self.variables}     
-            
+        self.variables = {**global_dict.variables, **self.variables}     
+        self.resolve_vars()
 
+    def resolve_vars(self): 
+        for k,v in self.variables.items():
+            self.variables[k] = self.__resolve_vars(v, self.variables)  
+                        
+    @staticmethod
+    def __resolve_vars(value, all_vars): 
+        prev = None
+        current = value
+        while prev != current: 
+            prev = current
+            current = Template(current).safe_substitute(all_vars)
+        return current
     
-    def resolve_script(self)
+    # TO-DO: Prepare commands or script to execute
+    # Jinja would be great I guess ? 
+    # Can use templates as well
+     
+    #def resolve_script(self)
 
 
 if __name__ == "__main__":
     sample_yaml = """
     GLOBAL: 
-        USER: sim
-        VARIBLES: 
-            OS: linux
-            mouse: true
-    TASK:
-      - NAME: Sync Bashrc
-        DESCRIPTION: Sync bashrc using rsync
-        WORKDIR: /home/anvay
+        USER: "sim"
+        VARIABLES: 
+            OS: "linux"
+            mouse: "true"
+    TASKS:
+      - NAME: "Sync Bashrc"
+        DESCRIPTION: "Sync bashrc using rsync"
+        WORKDIR: "/home/anvay"
         VARIABLES:
-          backup: true
-          mode: verbose
-        COMMAND: 
-            - rsync -avh ~/.bashrc ./bashrc.bak
-            - ls -l
-            - pwd 
+          backup: ${OS}
+          mode: ${mouse}
+        COMMANDS: 
+            - "rsync -avh ~/.bashrc ./bashrc.bak"
+            - "ls -l"
+            - "pwd" 
     """
-
-    task_dict = yaml.safe_load(sample_yaml)
-    task = Task(task_dict)
-    print(repr(task))
+    
+    full_yaml = yaml.safe_load(sample_yaml)
+    global_dict = full_yaml.get('GLOBAL', {})
+    #print(global_dict)
+    glo = GlobalEnv(global_dict)
+    print(glo)
+    tasks = full_yaml.get('TASKS', [])
+    for task_dict in tasks:
+        task = Task(task_dict)
+        task.resolve_global(glo)
+        print(repr(task))
 
     
 
