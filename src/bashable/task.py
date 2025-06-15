@@ -74,22 +74,31 @@ class Task:
             raise ValueError("Command list is empty")
 
     def __repr__(self):
-        return (
+        
+        base =  (
             f"Task(name={self.name!r}, description={self.description!r}, "
             f"user={self.user!r}, workdir={self.workdir!r}, "
-            f"variables={self.variables!r}, commands={self.cmd!r})"
-        )   
-   
+            f"variables={self.variables!r}"
+        )
+        if self.script: 
+            base += f", script={self.script!r})"
+        else:
+            base += f", command={self.cmd!r})"   
+        return base
+
     def __str__(self):
-         return (
+        base = (
             f"Task:"
             f"Name: {self.name}"
-            f",Description: {self.description}"
-            f",User: {self.user}"
-            f",Workdir: {self.workdir}"
-            f",Variables: {self.variables}"
-            f",Commands: {self.cmd}"
+            f", Description: {self.description}"
+            f", User: {self.user}"
+            f", Workdir: {self.workdir}"
+            f", Variables: {self.variables}"
+            f", Commands: {self.cmd}"
         )
+        if self.script:
+            base += f", Script: {self.script}"
+        return base 
     
     def resolve_global(self, global_dict: GlobalEnv):
         '''
