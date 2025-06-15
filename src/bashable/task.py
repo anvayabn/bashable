@@ -1,6 +1,6 @@
 import yaml
 from string import Template
-
+import os
 class GlobalEnv:
     
     def __init__(self, global_map):
@@ -61,14 +61,14 @@ class Task:
         self.variables.update(task_variables)
 
         self.cmd = []
-        if "COMMAND" in task:
-            self.cmd.append(task["COMMAND"])
-        elif "COMMANDS" in task:
-            self.cmd.append(task["COMMANDS"])
+        self.script = ""
+        self.script_content = ""
+        if "COMMANDS" in task:
+            self.cmd.extend(task["COMMANDS"])
         elif "SCRIPT" in task:
-            self.cmd.append(task["SCRIPT"])
+            self.script = task["SCRIPT"]
         else:
-            raise ValueError("Please define COMMAND / COMMANDS / SCRIPT")
+            raise ValueError("Please define  COMMANDS / SCRIPT")
 
         if not self.cmd:
             raise ValueError("Command list is empty")
@@ -102,6 +102,7 @@ class Task:
        
         self.variables = {**global_dict.variables, **self.variables}     
         self.resolve_vars()
+        self.resolve_commands()
 
     def resolve_vars(self): 
         for k,v in self.variables.items():
@@ -120,7 +121,35 @@ class Task:
     # Jinja would be great I guess ? 
     # Can use templates as well
      
-    #def resolve_script(self)
+    def resolve_commands(self):
+        """
+        If a script file is specified, load it and substitute variables inside.
+        If commands are specified, substitute variables into each command.
+        """
+        if self.cmd:
+            for i, command in enumerate(self.cmd):
+                self.cmd[i] = Template(command).safe_substitute(self.variables)
+
+        elif self.script:
+            if not os.path.isfile(self.script):
+                raise FileNotFoundError(f"Script file '{self.script}' not found.")
+
+            with open(self.script, "r") as f:
+                content = f.read()
+
+            rendered_content = Template(content).safe_substitute(self.variables)
+            self.script_content = rendered_content
+
+            # Optional: write to a temporary file for execution
+            # import tempfile
+            # tmp_script = tempfile.NamedTemporaryFile(delete=False, suffix=".sh", mode="w")
+            # tmp_script.write(rendered_content)
+            # tmp_script.close()
+            # self.script_path = tmp_script.name
+           
+                 
+                
+            
 
 
 if __name__ == "__main__":
@@ -138,7 +167,7 @@ if __name__ == "__main__":
           backup: ${OS}
           mode: ${mouse}
         COMMANDS: 
-            - "rsync -avh ~/.bashrc ./bashrc.bak"
+            - "rsync -avh ~/.${OS} ./${mouse}.bak"
             - "ls -l"
             - "pwd" 
     """
