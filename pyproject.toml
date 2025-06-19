@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bashable"
+version = "0.1.0"
+description = "Bash Task Runner"
+readme = "README.md"
+license = { text = "MIT" }
+
+authors = [
+  { name = "Anvay BN" }
+]
+
+dependencies = [
+  "PyYAML"
+]
+

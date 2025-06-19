@@ -1,3 +1,19 @@
 venv/
+n
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+
+# Build metadata
+*.egg-info/
+dist/
+build/
+
+# VS Code or IDE-specific
+.vscode/
+.idea/
+
 __pycache__/
 *.swp

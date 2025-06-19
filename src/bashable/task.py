@@ -1,6 +1,7 @@
 import yaml
 from string import Template
 import os
+
 class GlobalEnv:
     
     def __init__(self, global_map):
@@ -62,15 +63,17 @@ class Task:
 
         self.cmd = []
         self.script = ""
-        self.script_content = ""
+        self.is_script = False
         if "COMMANDS" in task:
             self.cmd.extend(task["COMMANDS"])
         elif "SCRIPT" in task:
             self.script = task["SCRIPT"]
+            self.is_script = True
+            self.script_content = ""
         else:
             raise ValueError("Please define  COMMANDS / SCRIPT")
 
-        if not self.cmd:
+        if not self.cmd and not self.is_script:
             raise ValueError("Command list is empty")
 
     def __repr__(self):
@@ -126,10 +129,7 @@ class Task:
             current = Template(current).safe_substitute(all_vars)
         return current
     
-    # TO-DO: Prepare commands or script to execute
-    # Jinja would be great I guess ? 
-    # Can use templates as well
-     
+    
     def resolve_commands(self):
         """
         If a script file is specified, load it and substitute variables inside.
@@ -139,7 +139,7 @@ class Task:
             for i, command in enumerate(self.cmd):
                 self.cmd[i] = Template(command).safe_substitute(self.variables)
 
-        elif self.script:
+        elif self.is_script and self.script:
             if not os.path.isfile(self.script):
                 raise FileNotFoundError(f"Script file '{self.script}' not found.")
 
@@ -148,19 +148,8 @@ class Task:
 
             rendered_content = Template(content).safe_substitute(self.variables)
             self.script_content = rendered_content
-
-            # Optional: write to a temporary file for execution
-            # import tempfile
-            # tmp_script = tempfile.NamedTemporaryFile(delete=False, suffix=".sh", mode="w")
-            # tmp_script.write(rendered_content)
-            # tmp_script.close()
-            # self.script_path = tmp_script.name
-           
-                 
+          
                 
-            
-
-
 if __name__ == "__main__":
     sample_yaml = """
     GLOBAL: 
