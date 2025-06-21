@@ -1,0 +1,18 @@
+#!/bin/bash
+
+#set -x -euo pipefail
+
+setup_venv(){
+    if [[ ! -d "venv" ]]; then
+        echo "Setting up python venv!"
+        /bin/python3 -m venv venv
+    fi 
+}
+
+activate_venv(){ 
+    echo "Activating Virtual Python Env!!"
+    setup_venv
+    source venv/bin/activate 
+} 
+
+#activate_venv

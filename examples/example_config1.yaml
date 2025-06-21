@@ -1,0 +1,19 @@
+GLOBAL:
+    USER: "fts"
+    WORKDIR: "/home/fts"
+    VARIABLES: 
+        MESSAGE1: "This is bashable"
+        MESSAGE2: "A cheap ansible"
+
+TASKS: 
+    - NAME: "Bashable_example_task"
+      DESCRIPTION: "A bashable task for testing"
+      USER: "anvayabn"
+      WORKDIR: "/home/anvayabn/"
+      VARIABLES:
+        MESSAGE2: "Trust me its not a cheap ansible"
+        MESSAGE3: "Hello Motto!!"
+      COMMANDS:
+        - "echo ${MESSAGE1}"
+        - "echo ${MESSAGE2}"
+        - "echo ${MESSAGE3}"
