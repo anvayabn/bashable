@@ -6,13 +6,15 @@ class GlobalEnv:
     
     def __init__(self, global_map):
         
-        if "USER" in global_map and global_map["USER"]:
-            self.user = global_map["USER"]
-        else: 
+        variables = global_map.get("VARIABLES", {}) or {}
+        user = global_map.get("USER") or variables.get("USER")
+        if user:
+            self.user = user
+        else:
             raise ValueError("Global User is required")
         
-        self.workdir = global_map.get("WORKDIR", "") 
-        self.variables = global_map.get("VARIABLES", {})
+        self.workdir = global_map.get("WORKDIR", "")
+        self.variables = variables
     
     def __repr__(self):
         return (
@@ -61,17 +63,22 @@ class Task:
         task_variables = task.get("VARIABLES", {})
         self.variables.update(task_variables)
 
+        self.ignore_errors = bool(task.get("IGNORE_ERRORS", False))
+
         self.cmd = []
         self.script = ""
         self.is_script = False
-        if "COMMANDS" in task:
+        if task.get("COMMANDS"):
             self.cmd.extend(task["COMMANDS"])
+        elif task.get("COMMAND"):
+            command = task["COMMAND"]
+            self.cmd.extend(command if isinstance(command, list) else [command])
         elif "SCRIPT" in task:
             self.script = task["SCRIPT"]
             self.is_script = True
             self.script_content = ""
         else:
-            raise ValueError("Please define  COMMANDS / SCRIPT")
+            raise ValueError("Please define COMMAND / COMMANDS / SCRIPT")
 
         if not self.cmd and not self.is_script:
             raise ValueError("Command list is empty")
@@ -111,6 +118,9 @@ class Task:
         
         if not self.user and global_dict.user:
             self.user = global_dict.user
+
+        if not self.workdir and global_dict.workdir:
+            self.workdir = global_dict.workdir
        
         self.variables = {**global_dict.variables, **self.variables}     
         self.resolve_vars()
